@@ -77,7 +77,7 @@ def tinh_ket_qua(st):
     f1, f2, r1, r2 = bao_ve_quy(c1, c2, st["cuocHienTai"], st["quyHienTai"], st["quyBanDau"], c3)
     return c1, c2, c3, (f1, f2, r1, r2)
 
-def build_idc_ck(c1, c2, c3, ck1_nghin=None, ck2_nghin=None, ck3_nghin=None, ck1_min=700, ck1_max=1300, ck2_min=70, ck2_max=150, ck3_min=5, ck3_max=15):
+def build_idc_ck(c1, c2, c3, ck1_nghin=None, ck2_nghin=None, ck3_nghin=None, ck1_min=None, ck1_max=None, ck2_min=None, ck2_max=None, ck3_min=None, ck3_max=None):
     if ck1_nghin is None: ck1_nghin = random.randint(ck1_min, ck1_max)
     if ck2_nghin is None: ck2_nghin = random.randint(ck2_min, ck2_max)
     if ck3_nghin is None: ck3_nghin = random.randint(ck3_min, ck3_max)
