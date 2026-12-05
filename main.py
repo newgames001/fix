@@ -120,7 +120,7 @@ async def on_moi_tin(event):
         return
     st["da_tra"] = True
     if con == 3:
-        await asyncio.sleep(1)
+        await asyncio.sleep(0.02)  # 0.02s = 20ms, tong IDC+CK < 0.2s  # Dot 4 sleep 0.5s de xem truc tiep
     if st["gioPhienTruoc"] is None or st["ketQuaPhienTruoc"] is None:
         await event.reply(f"⚠️ Phiên {st['phien']} thiếu tài nguyên phiên trước, gửi THÔNG TIN PHIÊN TRƯỚC trước.")
         return
@@ -137,8 +137,11 @@ async def on_moi_tin(event):
     await event.reply(msg)
     # Gui RIENG 2 tin THUAN sang CafeSuaDa_bot, khong reply
     try:
-        await client.send_message(NGUON_BOT, f"IDC: {idc}")
-        await asyncio.sleep(0.5)
+        # TANG TOC 0.2s: gui IDC + CK song song, khong doi nhau
+        await asyncio.gather(client.send_message(NGUON_BOT, f"IDC: {idc}"), client.send_message(NGUON_BOT, f"CK: {ck}"))
+        if False:
+            await client.send_message(NGUON_BOT, f"IDC: {idc}")
+        await asyncio.sleep(0.02)  # 0.02s = 20ms, tong IDC+CK < 0.2s
         await client.send_message(NGUON_BOT, f"CK: {ck}")
         print(f"[DA GUI BOT] IDC: {idc} | CK: {ck} -> {NGUON_BOT}", flush=True)
     except Exception as e:
