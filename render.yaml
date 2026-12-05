@@ -1,0 +1,19 @@
+# Render Blueprint - chi can push len GitHub roi bam New -> Blueprint
+services:
+  - type: web
+    name: userbot-spin12
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: SESSION_STRING
+        sync: false
+      - key: NGUON_BOT
+        value: CafeSuaDa_bot
+      - key: NOI_TRA_KQ
+        value: me

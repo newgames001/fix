@@ -1,0 +1,78 @@
+HUONG DAN CHAY USERBOT SPIN12 TREN RENDER - LAM 1 LAN
+
+VÌ SAO KHONG NHAP OTP TREN RENDER DUOC?
+Render khong cho ban go so dien thoai + OTP truc tiep.
+Nen lam 2 buoc: lay SESSION_STRING o may tinh truoc -> paste len Render.
+
+BUOC 1 - TREN MAY TINH: LAY API_ID + API_HASH
+------------------------------------------------
+1. Vao my.telegram.org -> dang nhap so +84... -> API development tools -> Create app
+2. Lay api_id (so) + api_hash (chuoi)
+
+BUOC 2 - TREN MAY TINH: LAY SESSION_STRING
+-------------------------------------------
+1. Giai nen zip nay, mo Terminal / CMD trong thu muc nay
+2. Copy .env.example thanh .env, mo .env dien:
+   API_ID=20401234
+   API_HASH=a1b2c3...
+   (SESSION_STRING de trong)
+3. Chay:
+   pip install -r requirements.txt
+   python lay_session.py
+4. Nhap so +84... -> nhap OTP Telegram gui ve app
+5. No in ra 1 dong dai SESSION_STRING, copy het dong do.
+   Dong nay = tai khoan cua ban, KHONG GUI CHO AI.
+
+BUOC 3 - DAY CODE LEN GITHUB
+-----------------------------
+1. Tao repo moi tren github.com, VD: userbot-spin12
+2. Day het file trong zip nay len repo (tru file .env, file .env khong day len)
+   Tren may tinh:
+   git init
+   git add .
+   git commit -m "userbot spin12 render"
+   git branch -M main
+   git remote add origin https://github.com/TEN_CUA_BAN/userbot-spin12.git
+   git push -u origin main
+   Hoac keo tha file len web GitHub cung duoc.
+
+BUOC 4 - TREN RENDER: TAO SERVICE
+----------------------------------
+1. Vao dashboard.render.com -> New + -> Web Service
+2. Chon repo userbot-spin12 vua day len
+3. Dien:
+   Name: userbot-spin12
+   Region: Singapore (gan VN nhat)
+   Branch: main
+   Root Directory: (de trong)
+   Runtime: Python 3
+   Build Command: pip install -r requirements.txt
+   Start Command: python main.py
+   Instance Type: Free
+4. Keo xuong muc Environment Variables, them 5 cai:
+   API_ID = 20401234
+   API_HASH = a1b2c3...
+   SESSION_STRING = (dong dai copy o Buoc 2)
+   NGUON_BOT = CafeSuaDa_bot
+   NOI_TRA_KQ = me
+   (NOI_TRA_KQ = me la gui vao Saved Messages. Muon gui vao nhom thi dien -100xxxxxxxxxx)
+5. Bam Create Web Service -> doi no Build -> Logs hien "Userbot SPIN12 (Render) dang chay..." la xong.
+
+BUOC 5 - GIU BOT KHONG NGU (FREE TIER)
+----------------------------------------
+Render Free se tat service sau 15 phut khong co nguoi truy cap.
+Bot nay da co san web nho o cong PORT de Render thay no con song, nhung ban van nen:
+- Vao uptimerobot.com -> Add Monitor -> HTTP(s) -> dien URL Render cua ban (VD https://userbot-spin12.onrender.com)
+- De Interval 5 phut. No se ping / lien tuc de bot khong ngu.
+- Hoac nang cap len Starter 7$/thang thi khoi can ping.
+
+KIEM TRA BOT CHAY KHONG
+------------------------
+- Vao Render -> Service -> Logs: phai thay [PHIÊN TRƯỚC] / [CẬP NHẬT] khi CafeSuaDa_bot gui tin.
+- Khi nhan tin "con 3s", 1s sau bot gui KQ vao Saved Messages / nhom.
+- Neu Logs bao "THIEU SESSION_STRING" la ban chua paste SESSION_STRING len Render.
+
+DOI SESSION / DOI TAI KHOAN
+---------------------------
+- Chay lai lay_session.py tren may tinh, lay SESSION_STRING moi, paste de len SESSION_STRING cu tren Render -> Manual Deploy -> Deploy latest commit.
+- Khong bao gio gui SESSION_STRING cho ai.

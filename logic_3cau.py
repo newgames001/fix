@@ -1,0 +1,77 @@
+# LOGIC 3 CAU - BAN CHOT - KHONG SUA
+# Giong y file bau_cua_ten_tieng_viet.html + list_txt_sua_lai.txt
+# TT = Tong tien tung cua, lay so o dong "Tong:"
+import re, random
+TEN = ["Tý","Sửu","Dần","Mão","Hợi","Rắn","Ngọ","Mùi","Thân","Dậu","Tuất","Rồng"]
+def ten(i): return f"{TEN[i]} ({i})"
+
+def parse_tien(s):
+    # "1M101.050 Gói" -> 1101050 | "12.500 Gói" -> 12500 | "0 Gói" -> 0 | "1M" -> 1000000
+    s = str(s).strip().replace("Gói","").replace("gói","").strip()
+    if not s or s == "0": return 0
+    m = re.match(r"^(\d+)M(.*)$", s)
+    if m:
+        le = m.group(2).replace(".","").replace(",","").strip()
+        return int(m.group(1)) * 1000000 + (int(le) if le else 0)
+    return int(s.replace(".","").replace(",",""))
+
+def cau1(gio_truoc, kq_truoc, N, quy_ht, quy_bd):
+    tg = sum(int(c) for c in gio_truoc.replace(":","") if c.isdigit())
+    is_ = sum(kq_truoc)
+    tong = tg + is_ + 1
+    N = max(1, N)
+    v = tong
+    while v > 12: v -= N
+    if v == 0: v = 12
+    vm = v + 1
+    if vm > 12: vm = 1
+    dao = (quy_ht <= quy_bd * 0.7) if quy_bd > 0 else False
+    id_ = (12 - vm) if dao else (vm - 1)
+    return {"id": id_, "viTri": vm, "dao": dao, "tg": tg, "is": is_, "tong0": tong, "N": N}
+
+def nhom_cuoc(tt):
+    idx = [i for i in range(12) if tt[i] > 0]
+    if not idx: idx = list(range(12))
+    mx = max(tt[i] for i in idx); mn = min(tt[i] for i in idx)
+    return [i for i in idx if tt[i]==mx], [i for i in idx if tt[i]==mn], mx, mn
+
+def cau2(tt):
+    hi, lo, mx, mn = nhom_cuoc(tt)
+    lay_cao = random.random() < 0.5
+    return {"id": random.choice(hi if lay_cao else lo), "side": "highest" if lay_cao else "lowest", "hi": hi, "lo": lo}
+
+def cau3(tt):
+    if random.random() < 0.77:
+        return {"id": random.randint(0,11), "m": "random 77%"}
+    idx = [i for i in range(12) if tt[i] > 0] or list(range(12))
+    mn = min(tt[i] for i in idx)
+    return {"id": random.choice([i for i in idx if tt[i]==mn]), "m": "ít nhất 23%"}
+
+def tinh_lai_cau1(c1):
+    vm = c1["viTri"] + 1
+    if vm > 12: vm = 1
+    id_ = (12 - vm) if c1["dao"] else (vm - 1)
+    return id_
+
+def tinh_lai_cau2(c2, tt):
+    idx = [i for i in range(12) if tt[i] > 0] or list(range(12))
+    if c2["side"] == "highest":
+        mx = max(tt[i] for i in idx); pool = [i for i in idx if tt[i]==mx]
+    else:
+        mn = min(tt[i] for i in idx); pool = [i for i in idx if tt[i]==mn]
+    return random.choice(pool) if pool else random.randint(0,10)
+
+def bao_ve_quy(c1, c2, tt, quy_ht, quy_bd, c3=None):
+    # RONG x4, KHONG LOAI RONG. Chi tinh quy phai tra.
+    per = tt[11] * 4
+    ids = [c1["id"], c2["id"]] + ([c3["id"]] if c3 else [])
+    so_rong = ids.count(11)
+    phai_tra = so_rong * per
+    quy_sau = quy_ht - phai_tra
+    return c1["id"], c2["id"], False, False
+
+def tinh_ket_qua(st):
+    c1 = cau1(st["gioPhienTruoc"], st["ketQuaPhienTruoc"], st["N"], st["quyHienTai"], st["quyBanDau"])
+    c2 = cau2(st["cuocHienTai"]); c3 = cau3(st["cuocHienTai"])
+    f1, f2, r1, r2 = bao_ve_quy(c1, c2, st["cuocHienTai"], st["quyHienTai"], st["quyBanDau"], c3)
+    return c1, c2, c3, (f1, f2, r1, r2)
