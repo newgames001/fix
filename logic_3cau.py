@@ -167,3 +167,40 @@ def build_idc_ck(c1, c2, c3, ck1_nghin=None, ck2_nghin=None, ck3_nghin=None, ck1
     ck = "-".join(str(c) for c in out_cks)
     pairs = [(i, c * 1000) for i, c in zip(out_ids, out_cks)]
     return idc, ck, pairs
+
+# GHI DE - LUON DU 3 GIA TRI - trung thi tru lo, khong gom
+def build_idc_ck(c1, c2, c3, ck1_nghin=None, ck2_nghin=None, ck3_nghin=None, ck1_min=None, ck1_max=None, ck2_min=None, ck2_max=None, ck3_min=None, ck3_max=None):
+    import os as _os
+    def _lay(ten_min, ten_max, dmin, dmax):
+        vmin=_os.getenv(ten_min); vmax=_os.getenv(ten_max)
+        if vmin is not None and vmax is not None: return int(vmin), int(vmax)
+        try:
+            import config as _cfg
+            a=getattr(_cfg,ten_min,None); b=getattr(_cfg,ten_max,None)
+            if a is not None and b is not None: return int(a), int(b)
+        except: pass
+        return dmin, dmax
+    if ck1_min is None or ck1_max is None: ck1_min, ck1_max = _lay('CK1_MIN','CK1_MAX',700,1300)
+    if ck2_min is None or ck2_max is None: ck2_min, ck2_max = _lay('CK2_MIN','CK2_MAX',70,150)
+    if ck3_min is None or ck3_max is None: ck3_min, ck3_max = _lay('CK3_MIN','CK3_MAX',5,15)
+    if ck1_nghin is None: ck1_nghin = random.randint(ck1_min, ck1_max)
+    if ck2_nghin is None: ck2_nghin = random.randint(ck2_min, ck2_max)
+    if ck3_nghin is None: ck3_nghin = random.randint(ck3_min, ck3_max)
+    ids=[c1,c2,c3]
+    cks=[ck1_nghin,ck2_nghin,ck3_nghin]
+    from collections import defaultdict
+    gom=defaultdict(list)
+    for idx, (i,c) in enumerate(zip(ids,cks)): gom[i].append(idx)
+    for i, idxs in gom.items():
+        tong=sum(cks[j] for j in idxs)
+        if tong>1000:
+            lo=tong-1000
+            lon=max(idxs, key=lambda j: cks[j])
+            print(f'[TRUNG LO] Cua {i}: CK {[cks[j] for j in idxs]} tong {tong} lo {lo} -> tru {lo} khoi CK lon nhat {cks[lon]}', flush=True)
+            cks[lon]-=lo
+            if cks[lon]<1: cks[lon]=1
+            print(f'[TRUNG LO] Sau khi tru: CK {[cks[j] for j in idxs]} tong {sum(cks[j] for j in idxs)}', flush=True)
+    idc="-".join(str(i) for i in ids)
+    ck="-".join(str(c) for c in cks)
+    pairs=[(i,c*1000) for i,c in zip(ids,cks)]
+    return idc, ck, pairs
