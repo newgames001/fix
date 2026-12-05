@@ -125,7 +125,12 @@ async def on_moi_tin(event):
         _ten = ['Tý','Sửu','Dần','Mão','Hợi','Rắn','Ngọ','Mùi','Thân','Dậu','Tuất','Rồng']
         _cau1_txt = 'Cầu 1: ...'
         try:
-            _kq_list = [int(x.strip()) for x in kq.split(',') if x.strip() != '']
+            # FIX: KHONG dung bien kq (khong co trong handler), tu parse lai tu text
+            import re as _re2
+            _m2 = _re2.search(r'ketQuaPhienTruoc:\s*\[([^\]]+)\]', text) or _re2.search(r'KQ:\s*\[([^\]]+)\]', text) or _re2.search(r'\[([0-9,\s]+)\]', text)
+            _kq_str = _m2.group(1) if _m2 else ''
+            _kq_list = [int(x.strip()) for x in _kq_str.split(',') if x.strip() != '']
+            _n = len(_kq_list)  # FIX N: N = so con trong KQ, VD [4,1,9] -> N=3
             try:
                 import logic_3cau as _lc
                 _fn = getattr(_lc, 'tinh_cau1', None) or getattr(_lc, 'cau1', None) or getattr(_lc, 'tinh_cau_1', None)
