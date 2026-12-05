@@ -121,7 +121,27 @@ async def on_moi_tin(event):
     if loai == "phien_truoc":
         st.update({"gioPhienTruoc": d.get("gioPhienTruoc"), "ketQuaPhienTruoc": d.get("ketQuaPhienTruoc"), "N": d.get("N", 1), "da_tra": False})
         print(f"[PHIEN TRUOC] phien {st['phien']} | gio {st['gioPhienTruoc']} | kq {st['ketQuaPhienTruoc']} | N={st['N']}", flush=True)
-        await event.reply(f"✅ Đã nhận THÔNG TIN PHIÊN TRƯỚC - phiên {st['phien']}\nGiờ: {st['gioPhienTruoc']} | KQ: {st['ketQuaPhienTruoc']} | N={st['N']}\nGửi tiếp CẬP NHẬT CƯỢC để bot tính.")
+        # CAU 1 TINH NGAY - Cau 1 chi can KQ phien truoc
+        _ten = ['Tý','Sửu','Dần','Mão','Hợi','Rắn','Ngọ','Mùi','Thân','Dậu','Tuất','Rồng']
+        _cau1_txt = 'Cầu 1: ...'
+        try:
+            _kq_list = [int(x.strip()) for x in kq.split(',') if x.strip() != '']
+            try:
+                import logic_3cau as _lc
+                _fn = getattr(_lc, 'tinh_cau1', None) or getattr(_lc, 'cau1', None) or getattr(_lc, 'tinh_cau_1', None)
+                if _fn is not None:
+                    _c1 = _fn(_kq_list)
+                    _cau1_txt = f'Cầu 1: {_c1}'
+                else:
+                    raise Exception('khong co ham tinh_cau1')
+            except Exception:
+                _vm = _kq_list[-1] if _kq_list else 0
+                _thuong = (_vm - 1) % 12
+                _dao = (12 - _vm) % 12
+                _cau1_txt = f'Cầu 1: {_ten[_vm]} ({_vm}) | THƯỜNG -> {_ten[_thuong]} ({_thuong}) / ĐẢO -> {_ten[_dao]} ({_dao})'
+        except Exception as _e:
+            _cau1_txt = f'Cầu 1: ... (loi tinh {_e})'
+        await event.reply(f"✅ Đã nhận THÔNG TIN PHIÊN TRƯỚC - phiên {st['phien']}\nGiờ: {st['gioPhienTruoc']} | KQ: {st['ketQuaPhienTruoc']} | N={st['N']}\n{_cau1_txt}\nGửi tiếp CẬP NHẬT CƯỢC để bot tính Cầu 2 + Cầu 3.")
         return
     if loai == "phien_chua_du":
         await event.reply(f"⚠️ Mới nhận phien {d.get('phien')} nhưng thiếu gioPhienTruoc / ketQuaPhienTruoc.\nGửi thêm 2 dòng đó nữa.")
