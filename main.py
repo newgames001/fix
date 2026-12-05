@@ -1,22 +1,21 @@
 # main.py - USERBOT SPIN12 - BAN FIX KHONG PHAN HOI
 import re, asyncio, threading, random
 
-# PHAN BIET: chi Dot 1-4 moi duoc bao thieu, khong phai thi bo qua
-if not la_dot_1_4(text):
-    print(f'[BO QUA THIEU] Khong phai Dot 1-4, khong bao thieu: {text[:80]}', flush=True)
-else:
-    # PHAN BIET DOT 1-4 - chi Dot 1-4 moi duoc bao thieu tai nguyen
-def la_dot_1_4(text):
-    if not text: return False
-    low = text.lower()
-    for k in ['dot 1','dot 2','dot 3','dot 4','đợt 1','đợt 2','đợt 3','đợt 4','dot1','dot2','dot3','dot4','đợt1','đợt2','đợt3','đợt4']:
-        if k in low: return True
-    return False
-
 from telethon import TelegramClient, events
 from telethon.sessions import StringSession
 from config import API_ID, API_HASH, SESSION_STRING, NGUON_BOT, NOI_TRA_KQ, PORT, NGUOI_QUAN_LY, CK1_MIN, CK1_MAX, CK2_MIN, CK2_MAX, CK3_MIN, CK3_MAX
 from logic_3cau import parse_tien, tinh_ket_qua, ten, TEN, build_idc_ck, parse_idc_ck
+
+# PHAN BIET DOT 1-4 - chi Dot 1-4 moi duoc bao thieu
+def la_dot_1_4(text):
+    if not text:
+        return False
+    low = text.lower()
+    for k in ['dot 1','dot 2','dot 3','dot 4']:
+        if k in low:
+            return True
+    return False
+
 
 try:
     from flask import Flask
@@ -91,6 +90,11 @@ async def on_moi_tin(event):
     if event.out:
         return
     text = event.raw_text or ""
+    # DA GHI CUOC -> OKE OKE
+    if "ĐÃ GHI CƯỢC" in text or "DA GHI CUOC" in text:
+        await event.reply("Oke Oke")
+        print(f"[DA GHI CUOC] Da nhan, reply Oke Oke, KHONG bao thieu", flush=True)
+        return
     try:
         sender = await event.get_sender()
         ten_gui = getattr(sender, "username", "") or getattr(sender, "title", "") or str(getattr(sender, "id", "?"))
