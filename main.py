@@ -69,6 +69,8 @@ client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)
 
 @client.on(events.NewMessage)
 async def on_moi_tin(event):
+    if event.out:
+        return
     text = event.raw_text or ""
     try:
         sender = await event.get_sender()
@@ -127,6 +129,14 @@ async def on_moi_tin(event):
            f"\n📋 LỆNH ĐẶT CƯỢC (CK RANDOM mỗi phiên):\nIDC: {idc}\nCK: {ck}\n"
            f"Ghép cặp: " + " + ".join(f"{TEN[i]} {v:,} Gói" for i, v in pairs))
     await event.reply(msg)
+    # Gui RIENG 2 tin THUAN sang CafeSuaDa_bot, khong reply
+    try:
+        await client.send_message(NGUON_BOT, f"IDC: {idc}")
+        await asyncio.sleep(0.5)
+        await client.send_message(NGUON_BOT, f"CK: {ck}")
+        print(f"[DA GUI BOT] IDC: {idc} | CK: {ck} -> {NGUON_BOT}", flush=True)
+    except Exception as e:
+        print(f"[LOI GUI BOT] {e}", flush=True)
     print(f"[TRA KQ]\n{msg}", flush=True)
 
 if __name__ == "__main__":
