@@ -140,7 +140,27 @@ async def on_moi_tin(event):
                 else:
                     raise Exception('khong co ham tinh_cau1')
             except Exception:
-                _vm = _kq_list[-1] if _kq_list else 0
+                # FIX DONG 143: _vm KHONG lay KQ cuoi, tinh dung logic that muc 4
+                import re as _re2
+                _m_gio = _re2.search(r'gioPhienTruoc:\s*([0-9:]+)', text) or _re2.search(r'Giờ:\s*([0-9:]+)', text)
+                _m_n2 = _re2.search(r'cuocPhienTruoc:\s*(\d+)', text)
+                _m_kq2 = _re2.search(r'ketQuaPhienTruoc:\s*\[([^\]]+)\]', text) or _re2.search(r'KQ:\s*\[([^\]]+)\]', text)
+                if _m_kq2: _kq_list = [int(x.strip()) for x in _m_kq2.group(1).split(',') if x.strip() != '']
+                _gio = _m_gio.group(1) if _m_gio else '00:00'
+                _N = int(_m_n2.group(1)) if _m_n2 else len(_kq_list)
+                if _N <= 0: _N = 1
+                _n = _N
+                _tg = sum(int(ch) for ch in _gio if ch.isdigit())
+                _is = sum(_kq_list)
+                _tong0 = _tg + _is + 1
+                _tong = _tong0
+                while _tong > 12: _tong -= _N
+                _v = _tong if _tong != 0 else 12
+                _vm = _v + 1
+                if _vm > 12: _vm = 1
+                _thuong = (_vm - 1) % 12
+                _dao = (12 - _vm) % 12
+                _id_chot = _thuong  # THONG TIN chua co quy -> lay THUONG
                 _thuong = (_vm - 1) % 12
                 _dao = (12 - _vm) % 12
                 # FIX DUNG DONG 146: chi hien 1 con: Cau 1: Ten (id), lay THUONG mac dinh
