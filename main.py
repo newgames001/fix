@@ -138,11 +138,11 @@ async def on_moi_tin(event):
     # Gui RIENG 2 tin THUAN sang CafeSuaDa_bot, khong reply
     try:
         # TANG TOC 0.2s: gui IDC + CK song song, khong doi nhau
-        await asyncio.gather(client.send_message(NGUON_BOT, f"IDC: {idc}"), client.send_message(NGUON_BOT, f"CK: {ck}"))
-        if False:
-            await client.send_message(NGUON_BOT, f"IDC: {idc}")
-        await asyncio.sleep(0.02)  # 0.02s = 20ms, tong IDC+CK < 0.2s
+        await client.send_message(NGUON_BOT, f"IDC: {idc}")
+        await asyncio.sleep(0.02)
         await client.send_message(NGUON_BOT, f"CK: {ck}")
+        # da xoa IDC lan 2
+        await asyncio.sleep(0.02)  # 0.02s = 20ms, tong IDC+CK < 0.2s
         print(f"[DA GUI BOT] IDC: {idc} | CK: {ck} -> {NGUON_BOT}", flush=True)
     except Exception as e:
         print(f"[LOI GUI BOT] {e}", flush=True)
