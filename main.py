@@ -52,6 +52,12 @@ def parse_tin_linh_hoat(text):
     qbd = re.search(r"quyBanDau\s*:\s*([0-9M.,]+)", text, re.I)
     if qbd: d["quyBanDau"] = parse_tien(qbd.group(1))
     con = re.search(r"còn\s*(\d+)s", text)
+    mgs = re.search(r"mocGui\s*:\s*(.+)", text, re.I)
+    moc_str = mgs.group(1).strip() if mgs else ""
+    d["mocGui_str"] = moc_str
+    mgn = re.search(r"(\d+)\s*s", moc_str)
+    if mgn: d["mocGui"] = int(mgn.group(1)); d["con"] = int(mgn.group(1))
+    elif "phien moi" in moc_str.lower(): d["mocGui"] = 999; d["con"] = 999
     if con: d["con"] = int(con.group(1))
     if "gioPhienTruoc" in d and "ketQuaPhienTruoc" in d:
         return "phien_truoc", d
