@@ -122,3 +122,48 @@ def parse_idc_ck(text):
     cks = [int(x) for x in _re.findall(r"\d+", m2.group(1))]
     if len(ids) != 3 or len(cks) != 3: return None, 'IDC va CK phai dung 3 gia tri'
     return [(i, c * 1000) for i, c in zip(ids, cks)], None
+
+# GHI DE - LAY MAX TU RENDER - trung lay MAX, CK lay tu Render
+def build_idc_ck(c1, c2, c3, ck1_nghin=None, ck2_nghin=None, ck3_nghin=None, ck1_min=None, ck1_max=None, ck2_min=None, ck2_max=None, ck3_min=None, ck3_max=None):
+    import os as _os
+    def _lay_min_max(ten_min, ten_max, mac_dinh_min, mac_dinh_max):
+        vmin = _os.getenv(ten_min)
+        vmax = _os.getenv(ten_max)
+        if vmin is not None and vmax is not None:
+            return int(vmin), int(vmax)
+        try:
+            import config as _cfg
+            vmin2 = getattr(_cfg, ten_min, None)
+            vmax2 = getattr(_cfg, ten_max, None)
+            if vmin2 is not None and vmax2 is not None:
+                return int(vmin2), int(vmax2)
+        except: pass
+        return mac_dinh_min, mac_dinh_max
+    if ck1_min is None or ck1_max is None:
+        ck1_min, ck1_max = _lay_min_max('CK1_MIN', 'CK1_MAX', 700, 1300)
+    if ck2_min is None or ck2_max is None:
+        ck2_min, ck2_max = _lay_min_max('CK2_MIN', 'CK2_MAX', 70, 150)
+    if ck3_min is None or ck3_max is None:
+        ck3_min, ck3_max = _lay_min_max('CK3_MIN', 'CK3_MAX', 5, 15)
+    if ck1_nghin is None: ck1_nghin = random.randint(ck1_min, ck1_max)
+    if ck2_nghin is None: ck2_nghin = random.randint(ck2_min, ck2_max)
+    if ck3_nghin is None: ck3_nghin = random.randint(ck3_min, ck3_max)
+    ids = [c1, c2, c3]
+    cks = [ck1_nghin, ck2_nghin, ck3_nghin]
+    gom = {}
+    thu_tu = []
+    for i, c in zip(ids, cks):
+        if i not in gom:
+            gom[i] = []
+            thu_tu.append(i)
+        gom[i].append(c)
+    out_ids = []
+    out_cks = []
+    for i in thu_tu:
+        if len(gom[i]) > 1: print(f'[TRUNG] Cua {i}: CK {gom[i]} tong {sum(gom[i])} lo {sum(gom[i])-1000 if sum(gom[i])>1000 else 0} -> lay MAX = {max(gom[i])} tu Render', flush=True)
+        out_ids.append(i)
+        out_cks.append(max(gom[i]))
+    idc = "-".join(str(i) for i in out_ids)
+    ck = "-".join(str(c) for c in out_cks)
+    pairs = [(i, c * 1000) for i, c in zip(out_ids, out_cks)]
+    return idc, ck, pairs
