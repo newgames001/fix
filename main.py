@@ -1,14 +1,10 @@
-# USERBOT SPIN12 - BAN RENDER - CHAY 24/7
-# Render khong cho nhap OTP truc tiep, nen dung SESSION_STRING (lay o may tinh bang file lay_session.py)
-# Luong: CafeSuaDa_bot gui 4 tin/phien -> tin "con 3s" -> doi 1s -> tinh o 2s cuoi -> gui KQ
-import re, asyncio, threading
+# main.py - USERBOT SPIN12 - BAN FIX KHONG PHAN HOI
+import re, asyncio, threading, random
 from telethon import TelegramClient, events
 from telethon.sessions import StringSession
 from config import API_ID, API_HASH, SESSION_STRING, NGUON_BOT, NOI_TRA_KQ, PORT, NGUOI_QUAN_LY, CK1_MIN, CK1_MAX, CK2_MIN, CK2_MAX, CK3_MIN, CK3_MAX
 from logic_3cau import parse_tien, tinh_ket_qua, ten, TEN, build_idc_ck, parse_idc_ck
 
-# --- Web nho de Render khong tat service (free tier) ---
-# Render Web Service can 1 cong HTTP mo. Bot chay song song ben trong.
 try:
     from flask import Flask
     app = Flask(__name__)
@@ -17,81 +13,123 @@ try:
     @app.route("/health")
     def health(): return "OK"
     threading.Thread(target=lambda: app.run(host="0.0.0.0", port=PORT), daemon=True).start()
-    print(f"[WEB] Mo cong {PORT} de Render giu service song")
+    print(f"[WEB] Mo cong {PORT}", flush=True)
 except Exception as e:
-    print(f"[WEB] Khong mo duoc web: {e} (neu chay Background Worker thi khong can)")
+    print(f"[WEB] {e}", flush=True)
 
 states = {}
 def lay_state(noibo):
     if noibo not in states:
-        states[noibo] = {"gioPhienTruoc": None, "ketQuaPhienTruoc": None, "N": 1,
-                          "cuocHienTai": [0]*12, "quyHienTai": 0, "quyBanDau": 0,
-                          "phien": None, "da_tra": False}
+        states[noibo] = {"gioPhienTruoc": None, "ketQuaPhienTruoc": None, "N": 1, "cuocHienTai": [0]*12, "quyHienTai": 0, "quyBanDau": 0, "phien": None, "da_tra": False}
     return states[noibo]
 
-def parse_tin(text):
-    phien = re.search(r"phien:\s*(\d+)", text)
-    noibo = re.search(r"phienNoiBo:\s*(\d+)", text)
-    if not phien or not noibo: return None, {}
-    d = {"phien": phien.group(1), "phienNoiBo": noibo.group(1)}
-    if "THÔNG TIN PHIÊN TRƯỚC" in text:
-        g = re.search(r"gioPhienTruoc:\s*([\d:]+)", text)
-        kq = re.search(r"ketQuaPhienTruoc:\s*\[([^\]]+)\]", text)
-        n = re.search(r"cuocPhienTruoc:\s*(\d+)", text)
-        d.update({"gioPhienTruoc": g.group(1) if g else None,
-                  "ketQuaPhienTruoc": [int(x) for x in kq.group(1).split(",")] if kq else None,
-                  "N": int(n.group(1)) if n else 1})
-        return "phien_truoc", d
-    if "CẬP NHẬT CƯỢC" in text:
-        con = re.search(r"còn\s*(\d+)s", text)
-        d["con"] = int(con.group(1)) if con else None
-        tt = [0]*12
+def parse_tin_linh_hoat(text):
+    d = {}
+    phien = re.search(r"phien\s*:\s*(\d+)", text, re.I)
+    if phien: d["phien"] = phien.group(1)
+    noibo = re.search(r"phienNoiBo\s*:\s*(\d+)", text, re.I)
+    d["phienNoiBo"] = noibo.group(1) if noibo else (d.get("phien") or "0")
+    gio = re.search(r"gioPhienTruoc\s*:\s*([0-9:]+)", text, re.I)
+    if gio: d["gioPhienTruoc"] = gio.group(1)
+    kq = re.search(r"ketQuaPhienTruoc\s*:\s*\[([^\]]+)\]", text, re.I)
+    if kq: d["ketQuaPhienTruoc"] = [int(x) for x in re.findall(r"-?\d+", kq.group(1))]
+    n = re.search(r"cuocPhienTruoc\s*:\s*(?:N\s*=\s*)?(\d+)", text, re.I)
+    if n: d["N"] = int(n.group(1))
+    tt = [0]*12
+    co_cuoc = False
+    for m in re.finditer(r"id\s*(\d+).*?=\s*([0-9M.,]+)", text):
+        try:
+            tt[int(m.group(1))] = parse_tien(m.group(2)); co_cuoc = True
+        except: pass
+    if not co_cuoc:
         for m in re.finditer(r"(\d+)\s*—[^:]+:\s*([0-9M.,]+)\s*Gói", text):
-            tt[int(m.group(1))] = parse_tien(m.group(2))
-        d["cuocHienTai"] = tt
-        qht = re.search(r"quyHienTai:\s*([0-9M.,]+)\s*Gói", text)
-        qbd = re.search(r"quyBanDau:\s*([0-9M.,]+)\s*Gói", text)
-        d["quyHienTai"] = parse_tien(qht.group(1)) if qht else 0
-        d["quyBanDau"] = parse_tien(qbd.group(1)) if qbd else 0
+            try:
+                tt[int(m.group(1))] = parse_tien(m.group(2)); co_cuoc = True
+            except: pass
+    if co_cuoc: d["cuocHienTai"] = tt
+    qht = re.search(r"quyHienTai\s*:\s*([0-9M.,]+)", text, re.I)
+    if qht: d["quyHienTai"] = parse_tien(qht.group(1))
+    qbd = re.search(r"quyBanDau\s*:\s*([0-9M.,]+)", text, re.I)
+    if qbd: d["quyBanDau"] = parse_tien(qbd.group(1))
+    con = re.search(r"còn\s*(\d+)s", text)
+    if con: d["con"] = int(con.group(1))
+    if "gioPhienTruoc" in d and "ketQuaPhienTruoc" in d:
+        return "phien_truoc", d
+    if "cuocHienTai" in d or "con" in d or "quyHienTai" in d:
         return "cap_nhat", d
+    if "phien" in d:
+        return "phien_chua_du", d
     return None, d
 
 if not SESSION_STRING or API_ID == 0:
-    print("THIEU SESSION_STRING / API_ID. Doc file HUONG_DAN_RENDER.txt buoc 1-2.")
+    print("THIEU SESSION_STRING / API_ID", flush=True)
     raise SystemExit(1)
 
 client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)
 
-@client.on(events.NewMessage(from_users=NGUON_BOT))
-async def on_tin(event):
+@client.on(events.NewMessage)
+async def on_moi_tin(event):
     text = event.raw_text or ""
-    loai, d = parse_tin(text)
-    if not loai: return
-    st = lay_state(d["phienNoiBo"]); st["phien"] = d["phien"]
-    if loai == "phien_truoc":
-        st.update({"gioPhienTruoc": d["gioPhienTruoc"], "ketQuaPhienTruoc": d["ketQuaPhienTruoc"], "N": d["N"], "da_tra": False})
-        print(f"[PHIÊN TRƯỚC] phien {d['phien']} | gio {d['gioPhienTruoc']} | kq {d['ketQuaPhienTruoc']} | N={d['N']}", flush=True)
-        return
-    st.update({"cuocHienTai": d["cuocHienTai"], "quyHienTai": d["quyHienTai"], "quyBanDau": d["quyBanDau"]})
-    print(f"[CẬP NHẬT] phien {d['phien']} còn {d['con']}s | TT={d['cuocHienTai']} | quy={d['quyHienTai']}/{d['quyBanDau']}", flush=True)
-    if d["con"] == 3 and not st["da_tra"]:
-        st["da_tra"] = True
-        await asyncio.sleep(1)
-        if st["gioPhienTruoc"] is None or st["ketQuaPhienTruoc"] is None:
-            await client.send_message(NOI_TRA_KQ, f"⚠️ Phiên {st['phien']} thiếu tài nguyên phiên trước, không tính được.")
+    try:
+        sender = await event.get_sender()
+        ten_gui = getattr(sender, "username", "") or getattr(sender, "title", "") or str(getattr(sender, "id", "?"))
+    except:
+        ten_gui = "?"
+    print(f"[NHAN TIN] tu {ten_gui}: {text[:300]}", flush=True)
+    if NGUOI_QUAN_LY and ten_gui == NGUOI_QUAN_LY and "IDC" in text.upper() and "CK" in text.upper():
+        pairs2, err = parse_idc_ck(text)
+        if err:
+            await event.reply(f"⚠️ Lệnh IDC/CK sai: {err}")
             return
-        c1, c2, c3, (f1, f2, r1, r2) = tinh_ket_qua(st)
-        idc, ck, pairs = build_idc_ck(f1, f2, c3['id'], None, None, None, CK1_MIN, CK1_MAX, CK2_MIN, CK2_MAX, CK3_MIN, CK3_MAX)
-        canh_bao = "\n⚠️ quyBanDau = 0 (nguồn gửi sai) -> ĐẢO = THƯỜNG, bảo vệ quỹ tắt." if st["quyBanDau"] <= 0 else ""
-        msg = (f"🎰 SPIN12 — KQ PHIÊN {st['phien']} (tính ở 2s cuối)\n"
-               f"Cầu 1: {ten(f1)} | {'ĐẢO' if c1['dao'] else 'THƯỜNG'} | tg={c1['tg']} is={c1['is']} tong0={c1['tong0']} N={c1['N']} vm={c1['viTri']}\n"
-               f"Cầu 2: {ten(f2)} | {c2['side']} | hi={[TEN[i] for i in c2['hi']]} lo={[TEN[i] for i in c2['lo']]}{' | đã loại Rồng' if r2 else ''}\n"
-               f"Cầu 3: {ten(c3['id'])} | {c3['m']}\n"
-               f"Chốt: [{f1}, {f2}, {c3['id']}] = {TEN[f1]} - {TEN[f2]} - {TEN[c3['id']]}{' | đã loại Rồng cầu 1' if r1 else ''}{canh_bao}")
-        await client.send_message(NOI_TRA_KQ, msg)
-        print(f"[TRẢ KQ]\n{msg}", flush=True)
+        idc2 = "-".join(str(i) for i, _ in pairs2)
+        ck2 = "-".join(str(v // 1000) for _, v in pairs2)
+        await event.reply(f"✅ Đã nhận lệnh IDC/CK:\nIDC: {idc2}\nCK: {ck2}\nTổng cược: {sum(v for _, v in pairs2):,} Gói")
+        return
+    if "phien" not in text.lower() and "cuoc" not in text.lower() and "quy" not in text.lower() and "còn" not in text.lower():
+        return
+    loai, d = parse_tin_linh_hoat(text)
+    if loai is None:
+        await event.reply("⚠️ Bot đã nhận tin nhưng không hiểu format.\nGửi lại theo mẫu:\nphien: 12\ngioPhienTruoc: 11:03\nketQuaPhienTruoc: [0, 1, 2]\ncuocPhienTruoc: N = 2\ncuocHienTai:\n  id 2 (Dan) = 57000\nquyHienTai: 100000\nquyBanDau: 100000")
+        return
+    st = lay_state(d.get("phienNoiBo", "0"))
+    st["phien"] = d.get("phien", st.get("phien"))
+    if loai == "phien_truoc":
+        st.update({"gioPhienTruoc": d.get("gioPhienTruoc"), "ketQuaPhienTruoc": d.get("ketQuaPhienTruoc"), "N": d.get("N", 1), "da_tra": False})
+        print(f"[PHIEN TRUOC] phien {st['phien']} | gio {st['gioPhienTruoc']} | kq {st['ketQuaPhienTruoc']} | N={st['N']}", flush=True)
+        await event.reply(f"✅ Đã nhận THÔNG TIN PHIÊN TRƯỚC - phiên {st['phien']}\nGiờ: {st['gioPhienTruoc']} | KQ: {st['ketQuaPhienTruoc']} | N={st['N']}\nGửi tiếp CẬP NHẬT CƯỢC để bot tính.")
+        return
+    if loai == "phien_chua_du":
+        await event.reply(f"⚠️ Mới nhận phien {d.get('phien')} nhưng thiếu gioPhienTruoc / ketQuaPhienTruoc.\nGửi thêm 2 dòng đó nữa.")
+        return
+    if "cuocHienTai" in d: st["cuocHienTai"] = d["cuocHienTai"]
+    if "quyHienTai" in d: st["quyHienTai"] = d["quyHienTai"]
+    if "quyBanDau" in d: st["quyBanDau"] = d["quyBanDau"]
+    con = d.get("con")
+    print(f"[CAP NHAT] phien {st['phien']} còn {con}s | TT={st['cuocHienTai']} | quy={st['quyHienTai']}/{st['quyBanDau']}", flush=True)
+    if con is not None and con != 3:
+        return
+    if st.get("da_tra"):
+        return
+    st["da_tra"] = True
+    if con == 3:
+        await asyncio.sleep(1)
+    if st["gioPhienTruoc"] is None or st["ketQuaPhienTruoc"] is None:
+        await event.reply(f"⚠️ Phiên {st['phien']} thiếu tài nguyên phiên trước, gửi THÔNG TIN PHIÊN TRƯỚC trước.")
+        return
+    c1, c2, c3, (f1, f2, r1, r2) = tinh_ket_qua(st)
+    idc, ck, pairs = build_idc_ck(f1, f2, c3['id'], None, None, None, CK1_MIN, CK1_MAX, CK2_MIN, CK2_MAX, CK3_MIN, CK3_MAX)
+    canh_bao = "\n⚠️ quyBanDau = 0 -> ĐẢO = THƯỜNG." if st["quyBanDau"] <= 0 else ""
+    msg = (f"🎰 SPIN12 — KQ PHIÊN {st['phien']} (tính ở 2s cuối)\n"
+           f"Cầu 1: {ten(f1)} | {'ĐẢO' if c1['dao'] else 'THƯỜNG'} | tg={c1['tg']} is={c1['is']} tong0={c1['tong0']} N={c1['N']} vm={c1['viTri']}\n"
+           f"Cầu 2: {ten(f2)} | {c2['side']} | hi={[TEN[i] for i in c2['hi']]} lo={[TEN[i] for i in c2['lo']]}\n"
+           f"Cầu 3: {ten(c3['id'])} | {c3['m']}\n"
+           f"Chốt: [{f1}, {f2}, {c3['id']}] = {TEN[f1]} - {TEN[f2]} - {TEN[c3['id']]}{canh_bao}\n"
+           f"\n📋 LỆNH ĐẶT CƯỢC (CK RANDOM mỗi phiên):\nIDC: {idc}\nCK: {ck}\n"
+           f"Ghép cặp: " + " + ".join(f"{TEN[i]} {v:,} Gói" for i, v in pairs))
+    await event.reply(msg)
+    print(f"[TRA KQ]\n{msg}", flush=True)
 
 if __name__ == "__main__":
-    print("Userbot SPIN12 (Render) dang chay...", flush=True)
+    print("Userbot SPIN12 (Render) dang chay - nghe TAT CA tin...", flush=True)
     with client:
         client.run_until_disconnected()
