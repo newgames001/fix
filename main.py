@@ -143,7 +143,9 @@ async def on_moi_tin(event):
                 _vm = _kq_list[-1] if _kq_list else 0
                 _thuong = (_vm - 1) % 12
                 _dao = (12 - _vm) % 12
-                _cau1_txt = f'Cầu 1: {_ten[_vm]} ({_vm}) | THƯỜNG -> {_ten[_thuong]} ({_thuong}) / ĐẢO -> {_ten[_dao]} ({_dao})'
+                # FIX DUNG DONG 146: chi hien 1 con: Cau 1: Ten (id), lay THUONG mac dinh
+                _id_chot = _thuong
+                _cau1_txt = f'Cầu 1: {_ten[_id_chot]} ({_id_chot})'
         except Exception as _e:
             _cau1_txt = f'Cầu 1: ... (loi tinh {_e})'
         await event.reply(f"✅ Đã nhận THÔNG TIN PHIÊN TRƯỚC - phiên {st['phien']}\nGiờ: {st['gioPhienTruoc']} | KQ: {st['ketQuaPhienTruoc']} | N={st['N']}\n{_cau1_txt}\nGửi tiếp CẬP NHẬT CƯỢC để bot tính Cầu 2 + Cầu 3.")
