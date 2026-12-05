@@ -98,3 +98,27 @@ def parse_idc_ck(text):
     pairs = {}
     for i, c in zip(ids, cks): pairs[i] = pairs.get(i, 0) + c
     return [(i, pairs[i] * 1000) for i in pairs], None
+
+# GHI DE - KHONG GOM - luon tra ve dung 3 gia tri
+def build_idc_ck(c1, c2, c3, ck1_nghin=None, ck2_nghin=None, ck3_nghin=None, ck1_min=None, ck1_max=None, ck2_min=None, ck2_max=None, ck3_min=None, ck3_max=None):
+    if ck1_min is None or ck1_max is None or ck2_min is None or ck2_max is None or ck3_min is None or ck3_max is None:
+        raise RuntimeError('THIEU CK MIN/MAX tren Render')
+    if ck1_nghin is None: ck1_nghin = random.randint(ck1_min, ck1_max)
+    if ck2_nghin is None: ck2_nghin = random.randint(ck2_min, ck2_max)
+    if ck3_nghin is None: ck3_nghin = random.randint(ck3_min, ck3_max)
+    ids = [c1, c2, c3]
+    cks = [ck1_nghin, ck2_nghin, ck3_nghin]
+    idc = "-".join(str(i) for i in ids)
+    ck = "-".join(str(c) for c in cks)
+    pairs = [(i, c * 1000) for i, c in zip(ids, cks)]
+    return idc, ck, pairs
+
+def parse_idc_ck(text):
+    import re as _re
+    m1 = _re.search(r"IDC\s*:\s*([0-9\-\s]+)", text, _re.I)
+    m2 = _re.search(r"CK\s*:\s*([0-9\-\s]+)", text, _re.I)
+    if not m1 or not m2: return None, 'Thieu IDC hoac CK'
+    ids = [int(x) for x in _re.findall(r"\d+", m1.group(1))]
+    cks = [int(x) for x in _re.findall(r"\d+", m2.group(1))]
+    if len(ids) != 3 or len(cks) != 3: return None, 'IDC va CK phai dung 3 gia tri'
+    return [(i, c * 1000) for i, c in zip(ids, cks)], None
