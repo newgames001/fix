@@ -1,0 +1,27 @@
+BẢN CẬP NHẬT: ĐƠN VỊ GÓI VÀ CẤU HÌNH ADMIN
+
+1. Đơn vị thành phẩm
+- Toàn bộ màn hình người chơi, Spin12CG và trang Admin hiển thị đơn vị thống nhất là "Gói".
+- Không còn tự đổi sang g, kg hoặc tấn.
+- Số dư và dữ liệu cũ trong database được giữ nguyên, không nhân/chia hoặc reset dữ liệu.
+- Đơn vị tiền rút ngân hàng vẫn là VND vì đây là tiền thanh toán bên ngoài, không phải đơn vị thành phẩm.
+
+2. Cấu hình Admin
+- Danh sách cấu hình có nút "Sửa" ở từng dòng. Bấm Sửa để nạp khóa và giá trị vào biểu mẫu, sau đó bấm Lưu cấu hình.
+- cooldown_quang_cao: số giây chờ giữa hai lượt xem quảng cáo.
+- rut_tien_bat: 1 bật rút tiền, 0 tắt.
+- rut_toi_da: giới hạn rút tối đa mỗi đơn; 0 không giới hạn.
+- rut_toi_thieu: giới hạn rút tối thiểu; 0 không giới hạn.
+- spin12_bat: 1 bật Spin12, 0 tắt.
+- ty_gia_dau_vao_vnd: số Gói cần đổi để nhận 1 VND nội bộ. Mặc định 1000 Gói = 1 VND.
+- Những khóa khác chỉ có tác dụng nếu mã nguồn có đọc khóa đó.
+
+3. Kiểm tra
+- Đã kiểm tra cú pháp tất cả 81 tệp JavaScript.
+- Đã chạy scripts/kiem-tra-cau-truc.js: thành công.
+- Chưa chạy tích hợp với database/Render thực tế trong môi trường này.
+
+4. Triển khai
+- Upload ZIP lên Render và deploy.
+- Không xóa database đang chạy.
+- Muốn đổi giá trị, vào Admin > Cấu hình > bấm Sửa ở dòng cần đổi > Lưu cấu hình.

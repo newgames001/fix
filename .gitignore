@@ -1,0 +1,15 @@
+# Thư viện cài đặt
+node_modules/
+
+# Biến môi trường chứa bí mật
+.env
+
+# Cơ sở dữ liệu và bản sao cục bộ
+database/du-lieu.db
+database/du-lieu.db-shm
+database/du-lieu.db-wal
+database/sao-luu/*.db
+
+# Nhật ký và tạm thời
+*.log
+tmp/

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị — Cafe Sửa GC</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+</head>
+<body>
+  <!-- MÀN HÌNH CHỜ MÃ BÍ MẬT: không có form đăng nhập; mã nhập tại ô GiftCode trong ứng dụng -->
+  <div id="man-hinh-cho-ma" class="khoi-dang-nhap">
+    <div class="the-dang-nhap">
+      <div class="logo-quan-tri"><i class="fa-solid fa-gears"></i></div>
+      <h1>Cafe Sửa GC — Quản Trị</h1>
+      <p class="ghi-chu">
+        Khu vực nội bộ chỉ mở bằng mã bí mật. Hãy mở ứng dụng, vào tab <b>Nhiệm vụ</b>,
+        ô <b>Mã Quà Tặng (Giftcode)</b> và nhập mã quản trị.
+      </p>
+      <a class="nut-chinh" href="/" style="display:block;text-align:center;text-decoration:none;">Về xưởng gia công</a>
+      <div id="ad-loi" class="thong-bao-loi"></div>
+    </div>
+  </div>
+
+  <!-- BẢNG ĐIỀU KHIỂN -->
+  <div id="bang-dieu-khien" class="bang-dieu-khien" style="display:none;">
+    <header class="dau-trang">
+      <div class="ten-he-thong"><i class="fa-solid fa-gears"></i> Cafe Sửa GC <span>Quản trị</span></div>
+      <div class="hanh-dong-nhat">
+        <span id="ad-ten-hien-thi" class="ten-quan-tri"></span>
+        <button id="btn-dang-xuat" class="nut-phu"><i class="fa-solid fa-right-from-bracket"></i> Thoát</button>
+      </div>
+    </header>
+
+    <nav class="thanh-tab">
+      <button class="nut-tab active" data-tab="don-rut"><i class="fa-solid fa-money-check-dollar"></i> Đơn rút</button>
+      <button class="nut-tab" data-tab="nguoi-choi"><i class="fa-solid fa-users"></i> Người chơi</button>
+      <button class="nut-tab" data-tab="giftcode"><i class="fa-solid fa-gift"></i> Giftcode</button>
+      <button class="nut-tab" data-tab="nhiem-vu"><i class="fa-solid fa-list-check"></i> Nhiệm vụ</button>
+      <button class="nut-tab" data-tab="spin12"><i class="fa-solid fa-dice"></i> Quỹ Spin12</button>
+      <button class="nut-tab" data-tab="cau-hinh"><i class="fa-solid fa-sliders"></i> Cấu hình</button>
+      <button class="nut-tab" data-tab="nhat-ky"><i class="fa-solid fa-clock-rotate-left"></i> Nhật ký</button>
+    </nav>
+
+    <main class="noi-dung">
+      <!-- ĐƠN RÚT -->
+      <section class="pane" data-pane="don-rut">
+        <div class="khung-the">
+          <div class="tieude-the"><i class="fa-solid fa-money-check-dollar"></i> Đơn rút chờ duyệt (thủ công qua VCB)</div>
+          <div class="ghi-y-bao-mat">Tiền không tự động chuyển khoản: sau khi đối soát số dư và chuyển VCB thủ công, bấm “Đã trả”. “Từ chối” sẽ hoàn giữ chỗ cho người chơi.</div>
+          <div class="bang-ke" id="bang-don-rut"></div>
+        </div>
+      </section>
+
+      <!-- NGƯỜI CHƠI -->
+      <section class="pane" data-pane="nguoi-choi" style="display:none;">
+        <div class="khung-the">
+          <div class="tieude-the"><i class="fa-solid fa-users"></i> Danh sách người chơi</div>
+          <div class="bang-ke" id="bang-nguoi-choi"></div>
+        </div>
+      </section>
+
+      <!-- GIFTCODE -->
+      <section class="pane" data-pane="giftcode" style="display:none;">
+        <div class="khung-the">
+          <div class="tieude-the"><i class="fa-solid fa-gift"></i> Tạo giftcode mới</div>
+          <form id="form-giftcode" class="luoi-tao-code">
+            <input id="gc-ma" class="o-nhap" placeholder="Mã (để trống sẽ tự sinh)" />
+            <input id="gc-mo-ta" class="o-nhap" placeholder="Mô tả phần thưởng" />
+            <input id="gc-dau" class="o-nhap" type="number" placeholder="Thành phẩm (nhập số Gói)" value="0" />
+            <input id="gc-tien-xanh" class="o-nhap" type="number" placeholder="Điểm thợ" value="0" />
+            <input id="gc-vnd" class="o-nhap" type="number" placeholder="VND nội bộ" value="0" />
+            <input id="gc-ve" class="o-nhap" type="number" placeholder="Vé" value="0" />
+            <input id="gc-manh" class="o-nhap" type="number" placeholder="Mảnh" value="0" />
+            <input id="gc-tong-luot" class="o-nhap" type="number" placeholder="Tổng lượt dùng" value="1" />
+            <button type="submit" class="nut-chinh">Tạo mã</button>
+          </form>
+          <div class="tieude-the nho"><i class="fa-solid fa-table-list"></i> Danh sách mã</div>
+          <div class="bang-ke" id="bang-giftcode"></div>
+        </div>
+      </section>
+
+      <!-- NHIỆM VỤ -->
+      <section class="pane" data-pane="nhiem-vu" style="display:none;">
+        <div class="khung-the">
+          <div class="tieude-the"><i class="fa-solid fa-list-check"></i> Trạng thái kích hoạt nhiệm vụ</div>
+          <div class="bang-ke" id="bang-nhiem-vu"></div>
+        </div>
+      </section>
+
+      <!-- QUỸ THANH TOÁN SPIN12 -->
+      <section class="pane" data-pane="spin12" style="display:none;">
+        <div class="khung-the">
+          <div class="tieude-the"><i class="fa-solid fa-vault"></i> Quỹ thanh toán — Spin 12 Con giáp</div>
+          <div class="ghi-y-bao-mat">Sổ quỹ ghi nhận đủ tiền cược thu vào, tiền thưởng và hoàn cược chi ra, cùng khoản Admin bơm riêng. Quỹ âm vẫn trả thưởng bình thường; Admin tự quyết định bơm thêm hoặc đóng/mở nhận cược.</div>
+          <div class="spin12-quy-grid">
+            <div class="spin12-quy-so-du"><span>TỔNG QUỸ HIỆN TẠI</span><strong id="sp12-quy-so-du">0</strong><b id="sp12-quy-canh-bao">ĐANG HOẠT ĐỘNG</b></div>
+            <div class="spin12-quy-chi-so"><span>Tổng tiền cược đã thu</span><strong id="sp12-quy-tong-thu">0</strong></div>
+            <div class="spin12-quy-chi-so"><span>Tổng tiền Admin đã bơm</span><strong id="sp12-quy-tong-bom">0</strong></div>
+            <div class="spin12-quy-chi-so"><span>Tổng tiền thưởng đã chi</span><strong id="sp12-quy-tong-tra">0</strong></div>
+            <div class="spin12-quy-chi-so"><span>Tổng tiền cược đã hoàn</span><strong id="sp12-quy-tong-hoan">0</strong></div>
+          </div>
+          <form id="form-spin12-bom-quy" class="luoi-tao-code">
+            <input id="sp12-quy-so-tien" class="o-nhap" type="number" min="1" step="1" required placeholder="Số tiền muốn bơm" />
+            <input id="sp12-quy-ghi-chu" class="o-nhap" maxlength="250" placeholder="Ghi chú (không bắt buộc)" />
+            <button type="submit" class="nut-chinh">Bơm thêm quỹ</button>
+          </form>
+          <div class="spin12-quy-dieu-khien">
+            <div><b>Trạng thái trò chơi</b><small id="sp12-quy-trang-thai">Đang tải...</small></div>
+            <button id="btn-spin12-doi-trang-thai" type="button" class="nut-nho nut-tat">Đóng chức năng</button>
+          </div>
+          <div class="tieude-the nho"><i class="fa-solid fa-clock-rotate-left"></i> Sổ thu / chi / bơm quỹ / hoàn cược</div>
+          <div class="bang-ke" id="bang-spin12-quy"></div>
+        </div>
+      </section>
+
+      <!-- CẤU HÌNH -->
+      <section class="pane" data-pane="cau-hinh" style="display:none;">
+        <div class="khung-the">
+          <div class="tieude-the"><i class="fa-solid fa-sliders"></i> Tham số cấu hình hệ thống</div>
+          <form id="form-cau-hinh" class="luoi-tao-code">
+            <input id="ch-khoa" class="o-nhap" placeholder="Khóa cấu hình (ví dụ rut_toi_thieu)" autocomplete="off" />
+            <input id="ch-gia-tri" class="o-nhap" placeholder="Giá trị (ví dụ 50000)" inputmode="decimal" />
+            <button type="submit" class="nut-chinh">Lưu cấu hình</button>
+          </form>
+          <p class="mo-ta-nho">Chọn <b>Sửa</b> ở một dòng để nạp khóa và giá trị vào ô phía trên. Chỉ thay đổi khóa mà hệ thống có sử dụng mới làm thay đổi hành vi; lưu thành công sẽ cập nhật database.</p>\n          <div class="bang-ke" id="bang-cau-hinh"></div>
+        </div>
+      </section>
+
+      <!-- NHẬT KÝ -->
+      <section class="pane" data-pane="nhat-ky" style="display:none;">
+        <div class="khung-the">
+          <div class="tieude-the"><i class="fa-solid fa-clock-rotate-left"></i> Nhật ký thao tác quản trị</div>
+          <div class="bang-ke" id="bang-nhat-ky"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="thong-bao" class="thong-bao"></div>
+  <script type="module" src="/admin/js/trang-quan-tri.js"></script>
+</body>
+</html>
