@@ -14,3 +14,11 @@ try:
 except:
     pass
 PORT = int(os.environ.get("PORT", "10000"))
+
+NGUOI_QUAN_LY = os.environ.get("NGUOI_QUAN_LY", "")
+CK1_MIN = int(os.environ.get("CK1_MIN", "700"))
+CK1_MAX = int(os.environ.get("CK1_MAX", "1300"))
+CK2_MIN = int(os.environ.get("CK2_MIN", "70"))
+CK2_MAX = int(os.environ.get("CK2_MAX", "150"))
+CK3_MIN = int(os.environ.get("CK3_MIN", "5"))
+CK3_MAX = int(os.environ.get("CK3_MAX", "15"))

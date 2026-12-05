@@ -4,8 +4,8 @@
 import re, asyncio, threading
 from telethon import TelegramClient, events
 from telethon.sessions import StringSession
-from config import API_ID, API_HASH, SESSION_STRING, NGUON_BOT, NOI_TRA_KQ, PORT
-from logic_3cau import parse_tien, tinh_ket_qua, ten, TEN
+from config import API_ID, API_HASH, SESSION_STRING, NGUON_BOT, NOI_TRA_KQ, PORT, NGUOI_QUAN_LY, CK1_MIN, CK1_MAX, CK2_MIN, CK2_MAX, CK3_MIN, CK3_MAX
+from logic_3cau import parse_tien, tinh_ket_qua, ten, TEN, build_idc_ck, parse_idc_ck
 
 # --- Web nho de Render khong tat service (free tier) ---
 # Render Web Service can 1 cong HTTP mo. Bot chay song song ben trong.
@@ -81,6 +81,7 @@ async def on_tin(event):
             await client.send_message(NOI_TRA_KQ, f"⚠️ Phiên {st['phien']} thiếu tài nguyên phiên trước, không tính được.")
             return
         c1, c2, c3, (f1, f2, r1, r2) = tinh_ket_qua(st)
+        idc, ck, pairs = build_idc_ck(f1, f2, c3['id'], None, None, None, CK1_MIN, CK1_MAX, CK2_MIN, CK2_MAX, CK3_MIN, CK3_MAX)
         canh_bao = "\n⚠️ quyBanDau = 0 (nguồn gửi sai) -> ĐẢO = THƯỜNG, bảo vệ quỹ tắt." if st["quyBanDau"] <= 0 else ""
         msg = (f"🎰 SPIN12 — KQ PHIÊN {st['phien']} (tính ở 2s cuối)\n"
                f"Cầu 1: {ten(f1)} | {'ĐẢO' if c1['dao'] else 'THƯỜNG'} | tg={c1['tg']} is={c1['is']} tong0={c1['tong0']} N={c1['N']} vm={c1['viTri']}\n"
