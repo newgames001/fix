@@ -185,6 +185,27 @@ async def on_moi_tin(event):
     st["da_tra"] = True
     if con == 3:
         await asyncio.sleep(0.02)  # 0.02s = 20ms, tong IDC+CK < 0.2s  # Dot 4 sleep 0.5s de xem truc tiep
+    # FIX DUT DIEM: states key = phienNoiBo, THONG TIN 067 (7593) vs CAP NHAT 068 (7594) khac key -> st moi gio=None
+    # Nen neu st hien tai chua co gio/KQ thi lay THONG TIN gan nhat trong states (key nao co gio/KQ) copy sang, giu nguyen st['phien'] = 068
+    if st.get("gioPhienTruoc") is None or st.get("ketQuaPhienTruoc") is None:
+        try:
+            _last = None
+            for _k in list(states.keys()):
+                _v = states.get(_k)
+                if isinstance(_v, dict) and _v.get("gioPhienTruoc") is not None and _v.get("ketQuaPhienTruoc") is not None:
+                    _last = _v
+            if _last is not None:
+                _phien_giu = st.get("phien")
+                _da_tra_giu = st.get("da_tra")
+                _cuoc_giu = st.get("cuocHienTai")
+                _quy_giu = (st.get("quyHienTai"), st.get("quyBanDau"))
+                st.update({"gioPhienTruoc": _last.get("gioPhienTruoc"), "ketQuaPhienTruoc": _last.get("ketQuaPhienTruoc"), "N": _last.get("N", 1)})
+                st["phien"] = _phien_giu
+                st["da_tra"] = _da_tra_giu
+                if _cuoc_giu is not None: st["cuocHienTai"] = _cuoc_giu
+                print(f"[FIX PHIENNOIBO] dung THONG TIN gan nhat gio {st['gioPhienTruoc']} KQ {st['ketQuaPhienTruoc']} N={st['N']} cho phien {_phien_giu}", flush=True)
+        except Exception as _e2:
+            print(f"[FIX PHIENNOIBO LOI] {_e2}", flush=True)
     if st["gioPhienTruoc"] is None or st["ketQuaPhienTruoc"] is None:
         await event.reply(f"⚠️ Phiên {st['phien']} thiếu tài nguyên phiên trước, gửi THÔNG TIN PHIÊN TRƯỚC trước.")
         return
